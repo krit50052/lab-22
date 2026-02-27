@@ -2,33 +2,61 @@
 #include<cmath>
 using namespace std;
 
-class ComplexNumber{				
-	public:
-		double real;
-		double imag;
-		ComplexNumber(double,double);
-		ComplexNumber operator+(const ComplexNumber &);
-		ComplexNumber operator-(const ComplexNumber &);
-		ComplexNumber operator*(const ComplexNumber &);
-		ComplexNumber operator/(const ComplexNumber &);
-		bool operator==(const ComplexNumber &);
-		double abs();
-		double angle();
+class ComplexNumber {
+    public:
+        double real;
+        double imag;
+        ComplexNumber(double x = 0, double y = 0) { real = x; imag = y; }
+
+        ComplexNumber operator+(const ComplexNumber &c) { return ComplexNumber(real+c.real, imag+c.imag); }
+        ComplexNumber operator-(const ComplexNumber &c) { return ComplexNumber(real-c.real, imag-c.imag); }
+        ComplexNumber operator*(const ComplexNumber &c) { return ComplexNumber(real*c.real - imag*c.imag, real*c.imag + imag*c.real); }
+        ComplexNumber operator/(const ComplexNumber &c) {
+            double denom = c.real*c.real + c.imag*c.imag;
+            return ComplexNumber((real*c.real + imag*c.imag)/denom, (imag*c.real - real*c.imag)/denom);
+        }
+        bool operator==(const ComplexNumber &c) { return (real == c.real && imag == c.imag); }
+
+        ComplexNumber operator+(double d) { return ComplexNumber(real+d, imag); }
+        ComplexNumber operator-(double d) { return ComplexNumber(real-d, imag); }
+        ComplexNumber operator*(double d) { return ComplexNumber(real*d, imag*d); }
+        ComplexNumber operator/(double d) { return ComplexNumber(real/d, imag/d); }
+        bool operator==(double d) { return (real == d && imag == 0); }
+
+        double abs()   { return sqrt(real*real + imag*imag); }
+        double angle() { return atan2(imag, real) * 180.0 / M_PI; }
+
+        friend ComplexNumber operator+(double d, const ComplexNumber &c);
+        friend ComplexNumber operator-(double d, const ComplexNumber &c);
+        friend ComplexNumber operator*(double d, const ComplexNumber &c);
+        friend ComplexNumber operator/(double d, const ComplexNumber &c);
+        friend bool operator==(double d, const ComplexNumber &c);
+        friend ostream& operator<<(ostream &out, const ComplexNumber &c);
 };
 
-ComplexNumber::ComplexNumber(double x = 0,double y = 0){
-	real = x; imag = y;
+ComplexNumber operator+(double d, const ComplexNumber &c) { return ComplexNumber(d+c.real, c.imag); }
+ComplexNumber operator-(double d, const ComplexNumber &c) { return ComplexNumber(d-c.real, -c.imag); }
+ComplexNumber operator*(double d, const ComplexNumber &c) { return ComplexNumber(d*c.real, d*c.imag); }
+ComplexNumber operator/(double d, const ComplexNumber &c) {
+    double denom = c.real*c.real + c.imag*c.imag;
+    return ComplexNumber((d*c.real)/denom, (-d*c.imag)/denom);
 }
+bool operator==(double d, const ComplexNumber &c) { return (c.real == d && c.imag == 0); }
 
-ComplexNumber ComplexNumber::operator+(const ComplexNumber &c){
-	return ComplexNumber(real+c.real,imag+c.imag);
+ostream& operator<<(ostream &out, const ComplexNumber &c) {
+    if (c.real == 0 && c.imag == 0) {
+        out << "0";
+    } else if (c.real == 0) {
+        out << c.imag << "i";
+    } else if (c.imag == 0) {
+        out << c.real;
+    } else if (c.imag > 0) {
+        out << c.real << "+" << c.imag << "i";
+    } else {
+        out << c.real << c.imag << "i";  
+    }
+    return out;
 }
-
-ComplexNumber ComplexNumber::operator-(const ComplexNumber &c){
-	return ComplexNumber(real-c.real,imag-c.imag);
-}
-
-//Write your code here
 
 int main(){
 	ComplexNumber a(1.5,2),b(3.2,-2.5),c(-1,1.2);	
